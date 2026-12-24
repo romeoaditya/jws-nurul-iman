@@ -1,10 +1,23 @@
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { FALLBACK_BG_URL, PRAYER_BG_MAP } from "../../constants/config";
 import { sanitizeUrl } from "../../utils/sanitize";
 
-const PRAYER_BG_ENTRIES = Object.entries(PRAYER_BG_MAP);
+function useCrossfadeImage(targetSrc, durationMs) {
+  const [layers, setLayers] = useState({ current: targetSrc, prev: null });
 
-export function BackgroundLayer({
+  useEffect(() => {
+    if (!targetSrc || targetSrc === layers.current) return;
+    setLayers((s) => ({ current: targetSrc, prev: s.current }));
+    const id = setTimeout(() => {
+      setLayers((s) => ({ current: s.current, prev: null }));
+    }, durationMs);
+    return () => clearTimeout(id);
+  }, [targetSrc, durationMs, layers.current]);
+
+  return layers;
+}
+
+export const BackgroundLayer = memo(function BackgroundLayer({
   config,
   activePage,
   currentPrayerKey,
@@ -25,6 +38,12 @@ export function BackgroundLayer({
     img.onerror = () => setResolvedBgUrl(FALLBACK_BG_URL);
     img.src = target;
   }, [config.bgMode, config.bgUrl]);
+
+  const activeAutoSrc = PRAYER_BG_MAP[currentPrayerKey] || FALLBACK_BG_URL;
+  const autoLayers = useCrossfadeImage(activeAutoSrc, 1600);
+
+  const activeGallerySrc = galleryItems[galleryIndex]?.url || "";
+  const galleryLayers = useCrossfadeImage(activeGallerySrc, 1100);
 
   const gradStyle =
     config.bgMode === "gradient4"
@@ -49,19 +68,28 @@ export function BackgroundLayer({
     <>
       {config.bgMode === "auto" ? (
         <div className="fixed inset-0 -z-30 bg-slate-950">
-          {PRAYER_BG_ENTRIES.map(([key, src]) => (
+          {autoLayers.prev && (
             <img
-              key={key}
-              src={src}
+              key={`prev-${autoLayers.prev}`}
+              src={autoLayers.prev}
               alt=""
               aria-hidden="true"
-              decoding="async"
-              loading="eager"
-              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1500ms] ease-in-out ${
-                currentPrayerKey === key ? "opacity-100" : "opacity-0"
-              }`}
+              className="absolute inset-0 h-full w-full object-cover opacity-100"
             />
-          ))}
+          )}
+          <img
+            key={`cur-${autoLayers.current}`}
+            src={autoLayers.current}
+            alt=""
+            aria-hidden="true"
+            decoding="async"
+            style={
+              autoLayers.prev
+                ? { animation: "bgFadeIn 1.5s ease-in-out forwards" }
+                : undefined
+            }
+            className="absolute inset-0 h-full w-full object-cover"
+          />
         </div>
       ) : (
         <div className="fixed inset-0 -z-30 transition-all duration-700" style={gradStyle} />
@@ -72,23 +100,35 @@ export function BackgroundLayer({
           activePage === 4 ? "opacity-100" : "opacity-0"
         }`}
       >
-        {galleryItems.length === 0 ? (
+        {activePage === 4 && galleryItems.length === 0 ? (
           <div className="flex h-full items-center justify-center text-xl font-medium text-white/80">
             Centang minimal 1 foto (1-8) di Pengaturan Galeri
           </div>
         ) : (
-          galleryItems.map((item, idx) => (
-            <img
-              key={`${item.url}-${idx}`}
-              src={item.url}
-              alt={item.caption || `Foto Galeri ${idx + 1}`}
-              decoding="async"
-              loading="eager"
-              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-in-out ${
-                idx === galleryIndex ? "opacity-100" : "opacity-0"
-              }`}
-            />
-          ))
+          activeGallerySrc && (
+            <>
+              {galleryLayers.prev && (
+                <img
+                  key={`gprev-${galleryLayers.prev}`}
+                  src={galleryLayers.prev}
+                  alt=""
+                  className="absolute inset-0 h-full w-full object-cover opacity-100"
+                />
+              )}
+              <img
+                key={`gcur-${galleryLayers.current}`}
+                src={galleryLayers.current}
+                alt={galleryItems[galleryIndex]?.caption || "Foto Galeri"}
+                decoding="async"
+                style={
+                  galleryLayers.prev
+                    ? { animation: "bgFadeIn 1s ease-in-out forwards" }
+                    : undefined
+                }
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+            </>
+          )
         )}
       </div>
 
@@ -98,4 +138,4 @@ export function BackgroundLayer({
       />
     </>
   );
-}
+});

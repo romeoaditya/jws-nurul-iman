@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { ArrowDownLeft, ArrowUpRight, FileText, Wallet } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -11,7 +12,7 @@ const KAS_ANIM_MAP = {
 const GLASS_CARD =
   "relative overflow-hidden rounded-2xl border border-white/20 ring-1 ring-inset ring-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_12px_28px_rgba(0,0,0,0.3)] backdrop-blur-xl";
 
-export function AnnouncementPage({ announcement }) {
+export const AnnouncementPage = memo(function AnnouncementPage({ announcement }) {
   const kasCols = [
     { label: "UANG MASUK", value: announcement.kasMasuk, Icon: ArrowDownLeft },
     { label: "DIGUNAKAN", value: announcement.kasDigunakan, Icon: ArrowUpRight },
@@ -52,12 +53,12 @@ export function AnnouncementPage({ announcement }) {
       >
         {/* 3 Equal Financial Metric Cards */}
         <div className="grid w-full grid-cols-3 gap-5">
-          {kasCols.map(({ label, value, Icon }, idx) => (
+          {kasCols.map(({ label, value, Icon }) => (
             <motion.div
               key={label}
-              initial={{ y: 16 }}
+              initial={{ y: 10 }}
               animate={{ y: 0 }}
-              transition={{ duration: 0.35, delay: idx * 0.04, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
               className={`${GLASS_CARD} flex flex-col items-center justify-center px-6 py-5 text-center`}
               style={{ background: "rgba(10, 15, 30, 0.58)" }}
             >
@@ -103,4 +104,4 @@ export function AnnouncementPage({ announcement }) {
       </div>
     </div>
   );
-}
+});

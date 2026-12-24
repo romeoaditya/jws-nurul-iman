@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { BackgroundLayer } from "./components/kiosk/BackgroundLayer";
 import { MarqueeBar } from "./components/kiosk/MarqueeBar";
+import { MobileAdminView } from "./components/kiosk/MobileAdminView";
 import { PhaseOverlay } from "./components/kiosk/PhaseOverlay";
 import { TopBar } from "./components/kiosk/TopBar";
 import { AnnouncementPage } from "./components/pages/AnnouncementPage";
@@ -186,42 +187,48 @@ export default function App() {
         galleryIndex={galleryIndex}
       />
 
-      <TopBar
-        clock={clock}
-        config={activeConfig}
-        nextPrayerInfo={nextPrayerInfo}
-        onOpenSettings={openSettingsModal}
-      />
+      {/* Mobile-only Admin Entry (< 768px) */}
+      <MobileAdminView config={activeConfig} onOpenSettings={openSettingsModal} />
 
-      <main className="relative flex-1 overflow-hidden">
-        {activePage === 1 && (
-          <PrayerPage
-            config={activeConfig}
-            clock={clock}
-            prayerTimes={prayerTimes}
-            nextPrayerInfo={nextPrayerInfo}
-          />
-        )}
-        {activePage === 2 && <JumatPage jumat={activeConfig.jumat} />}
-        {activePage === 3 && <AnnouncementPage announcement={activeConfig.announcement} />}
-        {activePage === 4 && (
-          <GalleryPage galleryItems={galleryItems} galleryIndex={galleryIndex} />
-        )}
-      </main>
+      {/* TV / Desktop Kiosk Display (>= 768px) */}
+      <div className="hidden md:flex md:flex-1 md:flex-col md:gap-2 md:overflow-hidden">
+        <TopBar
+          clock={clock}
+          config={activeConfig}
+          nextPrayerInfo={nextPrayerInfo}
+          onOpenSettings={openSettingsModal}
+        />
 
-      <MarqueeBar config={activeConfig} />
+        <main className="relative flex-1 overflow-hidden">
+          {activePage === 1 && (
+            <PrayerPage
+              config={activeConfig}
+              clock={clock}
+              prayerTimes={prayerTimes}
+              nextPrayerInfo={nextPrayerInfo}
+            />
+          )}
+          {activePage === 2 && <JumatPage jumat={activeConfig.jumat} />}
+          {activePage === 3 && <AnnouncementPage announcement={activeConfig.announcement} />}
+          {activePage === 4 && (
+            <GalleryPage galleryItems={galleryItems} galleryIndex={galleryIndex} />
+          )}
+        </main>
 
-      <PhaseOverlay
-        phaseData={visiblePhaseData}
-        phaseSizesRem={activeConfig.phaseSizesRem}
-        onStopTest={() => {
-          setManualTest(null);
-          setActivePage(1);
-        }}
-        onDismiss={() => {
-          if (visiblePhaseData?.key) setDismissedPhaseKey(visiblePhaseData.key);
-        }}
-      />
+        <MarqueeBar config={activeConfig} />
+
+        <PhaseOverlay
+          phaseData={visiblePhaseData}
+          phaseSizesRem={activeConfig.phaseSizesRem}
+          onStopTest={() => {
+            setManualTest(null);
+            setActivePage(1);
+          }}
+          onDismiss={() => {
+            if (visiblePhaseData?.key) setDismissedPhaseKey(visiblePhaseData.key);
+          }}
+        />
+      </div>
 
       <SettingsModal
         isOpen={isSettingsOpen}

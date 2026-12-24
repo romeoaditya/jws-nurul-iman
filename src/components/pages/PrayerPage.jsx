@@ -41,9 +41,9 @@ export function PrayerPage({ config, clock, prayerTimes, nextPrayerInfo }) {
           return (
             <motion.div
               key={key}
-              initial={{ y: 16 }}
+              initial={{ y: 10 }}
               animate={{ y: 0 }}
-              transition={{ duration: 0.35, delay: idx * 0.03, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
               className={`relative flex flex-col overflow-hidden rounded-2xl border px-4 backdrop-blur-xl transition-colors duration-300 ${
                 isActive
                   ? "border-[#FED7AA] pt-3.5 pb-3 ring-1 ring-inset ring-white/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.65),0_10px_24px_rgba(249,115,22,0.38)]"

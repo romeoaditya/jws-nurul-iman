@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { motion } from "framer-motion";
 
 const JUMAT_ROLES = [
@@ -7,7 +8,7 @@ const JUMAT_ROLES = [
   { key: "bilal", label: "BILAL" },
 ];
 
-export function JumatPage({ jumat }) {
+export const JumatPage = memo(function JumatPage({ jumat }) {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-6 px-4 pt-2 pb-6">
       {/* Clean Editorial Section Heading */}
@@ -39,12 +40,12 @@ export function JumatPage({ jumat }) {
 
       {/* Full-Width 2x2 Frosted Glass Cards (Centered) */}
       <div className="grid w-full grid-cols-2 gap-5">
-        {JUMAT_ROLES.map(({ key, label }, idx) => (
+        {JUMAT_ROLES.map(({ key, label }) => (
           <motion.div
             key={key}
-            initial={{ y: 16 }}
+            initial={{ y: 10 }}
             animate={{ y: 0 }}
-            transition={{ duration: 0.35, delay: idx * 0.04, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             className="relative flex flex-col items-center justify-center overflow-hidden rounded-2xl border border-white/20 px-8 py-6 text-center ring-1 ring-inset ring-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_12px_28px_rgba(0,0,0,0.3)] backdrop-blur-xl"
             style={{ background: "rgba(15, 23, 42, 0.38)" }}
           >
@@ -77,4 +78,4 @@ export function JumatPage({ jumat }) {
       </div>
     </div>
   );
-}
+});

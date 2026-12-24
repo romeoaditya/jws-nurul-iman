@@ -1,4 +1,6 @@
-export function MarqueeBar({ config }) {
+import { memo } from "react";
+
+export const MarqueeBar = memo(function MarqueeBar({ config }) {
   const duration = Math.max(5, Number(config.marqueeSpeed) || 24);
   const textRem = ((Number(config.marqueeSize) || 1.9) * 1.25).toFixed(2);
 
@@ -15,7 +17,7 @@ export function MarqueeBar({ config }) {
       >
         <div
           key={`${config.marqueeText}-${duration}`}
-          className="inline-block w-max whitespace-nowrap py-1 pl-[100%] font-semibold leading-snug"
+          className="inline-block w-max whitespace-nowrap py-1 pl-[100%] font-semibold leading-snug will-change-transform"
           style={{
             color: config.marqueeColor,
             fontSize: `${textRem}rem`,
@@ -27,4 +29,4 @@ export function MarqueeBar({ config }) {
       </div>
     </footer>
   );
-}
+});
