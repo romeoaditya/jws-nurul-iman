@@ -1,6 +1,6 @@
 import { memo } from "react";
 
-export const MarqueeBar = memo(function MarqueeBar({ config }) {
+export const MarqueeBar = memo(function MarqueeBar({ config, isPaused = false }) {
   const duration = Math.max(5, Number(config.marqueeSpeed) || 24);
   const textRem = ((Number(config.marqueeSize) || 1.9) * 1.25).toFixed(2);
 
@@ -28,6 +28,7 @@ export const MarqueeBar = memo(function MarqueeBar({ config }) {
             color: config.marqueeColor,
             fontSize: `${textRem}rem`,
             animation: `marquee-scroll ${duration}s linear infinite`,
+            animationPlayState: isPaused ? "paused" : "running",
           }}
         >
           {config.marqueeText}

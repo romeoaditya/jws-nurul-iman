@@ -19,7 +19,7 @@ export function PhaseOverlay({ phaseData, phaseSizesRem, onStopTest, onDismiss }
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 bg-slate-950/90 backdrop-blur-md"
+        className="pointer-events-none fixed inset-0 bg-slate-950/94"
       />
 
       <div className="relative z-10 flex max-w-5xl flex-col items-center gap-5 rounded-3xl border border-white/15 bg-slate-900/85 px-12 py-10 text-center ring-1 ring-inset ring-white/10 shadow-2xl">

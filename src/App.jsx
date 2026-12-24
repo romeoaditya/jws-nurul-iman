@@ -215,7 +215,10 @@ export default function App() {
           )}
         </main>
 
-        <MarqueeBar config={activeConfig} />
+        <MarqueeBar
+          config={activeConfig}
+          isPaused={Boolean(visiblePhaseData || isSettingsOpen)}
+        />
 
         <PhaseOverlay
           phaseData={visiblePhaseData}
