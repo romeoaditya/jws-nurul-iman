@@ -118,15 +118,7 @@ export const MarqueeBar = memo(function MarqueeBar({ config, isPaused = false })
 
       <IslamicCornerOrnament color={accentColor} />
 
-      <div
-        className="relative z-10 mx-2 flex h-full flex-1 items-center overflow-hidden"
-        style={{
-          maskImage:
-            "linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%)",
-          WebkitMaskImage:
-            "linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%)",
-        }}
-      >
+      <div className="relative z-10 mx-2 flex h-full flex-1 items-center overflow-hidden [contain:layout_paint]">
         <div
           key={`${config.marqueeText}-${duration}`}
           className="inline-block w-max whitespace-nowrap py-1 pl-[100%] font-semibold leading-snug will-change-transform"

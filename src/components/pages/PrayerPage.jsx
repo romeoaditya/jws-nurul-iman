@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { Calendar, Landmark, Moon, Sun, SunMedium, Sunrise, Sunset } from "lucide-react";
 import { motion } from "framer-motion";
 import { PRAYER_LIST } from "../../utils/prayer";
@@ -12,7 +13,12 @@ const PRAYER_ICONS = {
   isya: Moon,
 };
 
-export function PrayerPage({ config, clock, prayerTimes, nextPrayerInfo }) {
+export const PrayerPage = memo(function PrayerPage({
+  config,
+  clock,
+  prayerTimes,
+  currentPrayerKey,
+}) {
   return (
     <div className="flex h-full flex-col justify-between px-4 pb-6 pt-1">
       {/* Open center stage */}
@@ -33,8 +39,8 @@ export function PrayerPage({ config, clock, prayerTimes, nextPrayerInfo }) {
 
       {/* 6 Separate Rounded Prayer Cards */}
       <div className="grid grid-cols-6 items-end gap-3.5">
-        {PRAYER_LIST.map(({ key, label }, idx) => {
-          const isActive = nextPrayerInfo.currentKey === key;
+        {PRAYER_LIST.map(({ key, label }) => {
+          const isActive = currentPrayerKey === key;
           const isSyuruqMuted = key === "syuruq" && !isActive;
           const Icon = isActive ? Landmark : PRAYER_ICONS[key] || Sun;
 
@@ -117,4 +123,4 @@ export function PrayerPage({ config, clock, prayerTimes, nextPrayerInfo }) {
       </div>
     </div>
   );
-}
+});

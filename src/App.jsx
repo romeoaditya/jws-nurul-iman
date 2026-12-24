@@ -203,9 +203,9 @@ export default function App() {
           {activePage === 1 && (
             <PrayerPage
               config={activeConfig}
-              clock={clock}
+              clock={activeConfig.clockPos === "center-transparent" ? clock : null}
               prayerTimes={prayerTimes}
-              nextPrayerInfo={nextPrayerInfo}
+              currentPrayerKey={nextPrayerInfo.currentKey}
             />
           )}
           {activePage === 2 && <JumatPage jumat={activeConfig.jumat} />}
