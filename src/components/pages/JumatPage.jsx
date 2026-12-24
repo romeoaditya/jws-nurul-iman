@@ -41,39 +41,43 @@ export const JumatPage = memo(function JumatPage({ jumat }) {
       {/* Full-Width 2x2 Frosted Glass Cards (Centered) */}
       <div className="grid w-full grid-cols-2 gap-5">
         {JUMAT_ROLES.map(({ key, label }) => (
-          <motion.div
+          <div
             key={key}
-            initial={{ y: 10 }}
-            animate={{ y: 0 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             className="relative flex flex-col items-center justify-center overflow-hidden rounded-2xl border border-white/20 px-8 py-6 text-center ring-1 ring-inset ring-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_12px_28px_rgba(0,0,0,0.3)] backdrop-blur-xl"
             style={{ background: "rgba(15, 23, 42, 0.38)" }}
           >
-            {/* Role Label */}
-            <span
-              className="font-extrabold tracking-[0.18em] uppercase leading-none"
-              style={{
-                color: jumat.roleColor,
-                fontSize: `${jumat.roleSize}rem`,
-              }}
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              className="flex w-full flex-col items-center"
             >
-              {label}
-            </span>
+              {/* Role Label */}
+              <span
+                className="font-extrabold tracking-[0.18em] uppercase leading-none"
+                style={{
+                  color: jumat.roleColor,
+                  fontSize: `${jumat.roleSize}rem`,
+                }}
+              >
+                {label}
+              </span>
 
-            {/* Thin Divider */}
-            <div className="my-3.5 h-px w-3/4 bg-white/12" />
+              {/* Thin Divider */}
+              <div className="my-3.5 h-px w-3/4 bg-white/12" />
 
-            {/* Petugas Name */}
-            <div
-              className="font-bold leading-snug tracking-tight"
-              style={{
-                color: jumat.nameColor,
-                fontSize: `${jumat.nameSize}rem`,
-              }}
-            >
-              {jumat[key]}
-            </div>
-          </motion.div>
+              {/* Petugas Name */}
+              <div
+                className="font-bold leading-snug tracking-tight"
+                style={{
+                  color: jumat.nameColor,
+                  fontSize: `${jumat.nameSize}rem`,
+                }}
+              >
+                {jumat[key]}
+              </div>
+            </motion.div>
+          </div>
         ))}
       </div>
     </div>

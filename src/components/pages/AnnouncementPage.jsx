@@ -54,31 +54,35 @@ export const AnnouncementPage = memo(function AnnouncementPage({ announcement })
         {/* 3 Equal Financial Metric Cards */}
         <div className="grid w-full grid-cols-3 gap-5">
           {kasCols.map(({ label, value, Icon }) => (
-            <motion.div
+            <div
               key={label}
-              initial={{ y: 10 }}
-              animate={{ y: 0 }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
               className={`${GLASS_CARD} flex flex-col items-center justify-center px-6 py-5 text-center`}
               style={{ background: "rgba(10, 15, 30, 0.58)" }}
             >
-              <div
-                className="inline-flex items-center gap-2 text-xl font-extrabold tracking-[0.16em] uppercase"
-                style={{ color: announcement.kasLabelColor }}
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                className="flex w-full flex-col items-center"
               >
-                <Icon className="h-5 w-5" />
-                <span>{label}</span>
-              </div>
+                <div
+                  className="inline-flex items-center gap-2 text-xl font-extrabold tracking-[0.16em] uppercase"
+                  style={{ color: announcement.kasLabelColor }}
+                >
+                  <Icon className="h-5 w-5" />
+                  <span>{label}</span>
+                </div>
 
-              <div className="my-3 h-px w-3/4 bg-white/15" />
+                <div className="my-3 h-px w-3/4 bg-white/15" />
 
-              <div
-                className="font-clock font-extrabold tabular-nums tracking-normal leading-none"
-                style={{ color: announcement.kasColor, fontSize: `${amountRem}rem` }}
-              >
-                {value}
-              </div>
-            </motion.div>
+                <div
+                  className="font-clock font-extrabold tabular-nums tracking-normal leading-none"
+                  style={{ color: announcement.kasColor, fontSize: `${amountRem}rem` }}
+                >
+                  {value}
+                </div>
+              </motion.div>
+            </div>
           ))}
         </div>
 

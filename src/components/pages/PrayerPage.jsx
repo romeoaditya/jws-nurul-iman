@@ -39,11 +39,8 @@ export function PrayerPage({ config, clock, prayerTimes, nextPrayerInfo }) {
           const Icon = isActive ? Landmark : PRAYER_ICONS[key] || Sun;
 
           return (
-            <motion.div
+            <div
               key={key}
-              initial={{ y: 10 }}
-              animate={{ y: 0 }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
               className={`relative flex flex-col overflow-hidden rounded-2xl border px-4 backdrop-blur-xl transition-colors duration-300 ${
                 isActive
                   ? "border-[#FED7AA] pt-3.5 pb-3 ring-1 ring-inset ring-white/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.65),0_10px_24px_rgba(249,115,22,0.38)]"
@@ -55,59 +52,66 @@ export function PrayerPage({ config, clock, prayerTimes, nextPrayerInfo }) {
                   : "rgba(10, 15, 30, 0.45)",
               }}
             >
-              {/* Top Icon & Active Badge */}
-              <div
-                className={`flex items-center justify-between ${
-                  isSyuruqMuted ? "opacity-70" : ""
-                }`}
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                className="flex flex-col"
               >
-                <Icon
-                  className="h-5 w-5"
-                  style={{ color: isActive ? "#0B1220" : "rgba(255,255,255,0.85)" }}
+                {/* Top Icon & Active Badge */}
+                <div
+                  className={`flex items-center justify-between ${
+                    isSyuruqMuted ? "opacity-70" : ""
+                  }`}
+                >
+                  <Icon
+                    className="h-5 w-5"
+                    style={{ color: isActive ? "#0B1220" : "rgba(255,255,255,0.85)" }}
+                  />
+                  {isActive && (
+                    <span className="rounded-full bg-[#0B1220] px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-[#FB923C]">
+                      Saat Ini
+                    </span>
+                  )}
+                </div>
+
+                {/* Prayer Name */}
+                <div
+                  className={`mt-1.5 text-left font-bold tracking-wider uppercase leading-tight ${
+                    isSyuruqMuted ? "opacity-70" : ""
+                  }`}
+                  style={{
+                    color: isActive ? "#0B1220" : "rgba(255, 255, 255, 0.9)",
+                    fontSize: `${config.headSize}rem`,
+                  }}
+                >
+                  {label}
+                </div>
+
+                {/* Thin Divider */}
+                <div
+                  className="my-1.5 h-px w-full"
+                  style={{
+                    backgroundColor: isActive
+                      ? "rgba(11, 18, 32, 0.16)"
+                      : "rgba(255, 255, 255, 0.12)",
+                  }}
                 />
-                {isActive && (
-                  <span className="rounded-full bg-[#0B1220] px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-[#FB923C]">
-                    Saat Ini
-                  </span>
-                )}
-              </div>
 
-              {/* Prayer Name */}
-              <div
-                className={`mt-1.5 text-left font-bold tracking-wider uppercase leading-tight ${
-                  isSyuruqMuted ? "opacity-70" : ""
-                }`}
-                style={{
-                  color: isActive ? "#0B1220" : "rgba(255, 255, 255, 0.9)",
-                  fontSize: `${config.headSize}rem`,
-                }}
-              >
-                {label}
-              </div>
-
-              {/* Thin Divider */}
-              <div
-                className="my-1.5 h-px w-full"
-                style={{
-                  backgroundColor: isActive
-                    ? "rgba(11, 18, 32, 0.16)"
-                    : "rgba(255, 255, 255, 0.12)",
-                }}
-              />
-
-              {/* Prayer Time */}
-              <div
-                className={`w-full text-center font-clock font-extrabold tabular-nums leading-none tracking-normal ${
-                  isSyuruqMuted ? "opacity-70" : ""
-                }`}
-                style={{
-                  color: isActive ? "#0B1220" : config.prayerColor,
-                  fontSize: `${config.prayerSize}rem`,
-                }}
-              >
-                {prayerTimes[key] || "--:--"}
-              </div>
-            </motion.div>
+                {/* Prayer Time */}
+                <div
+                  className={`w-full text-center font-clock font-extrabold tabular-nums leading-none tracking-normal ${
+                    isSyuruqMuted ? "opacity-70" : ""
+                  }`}
+                  style={{
+                    color: isActive ? "#0B1220" : config.prayerColor,
+                    fontSize: `${config.prayerSize}rem`,
+                  }}
+                >
+                  {prayerTimes[key] || "--:--"}
+                </div>
+              </motion.div>
+            </div>
           );
         })}
       </div>

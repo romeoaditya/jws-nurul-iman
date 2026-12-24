@@ -5,9 +5,15 @@ export const MarqueeBar = memo(function MarqueeBar({ config }) {
   const textRem = ((Number(config.marqueeSize) || 1.9) * 1.25).toFixed(2);
 
   return (
-    <footer className="relative mx-4 mb-2 flex h-18 shrink-0 items-center overflow-hidden rounded-2xl border border-white/20 bg-slate-950/45 ring-1 ring-inset ring-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_8px_24px_rgba(0,0,0,0.3)] backdrop-blur-xl">
+    <footer className="relative mx-4 mb-2 flex h-18 shrink-0 items-center overflow-hidden rounded-2xl border border-white/20 ring-1 ring-inset ring-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_8px_24px_rgba(0,0,0,0.3)]">
+      {/* Static backdrop layer isolated from moving text */}
       <div
-        className="relative flex h-full flex-1 items-center overflow-hidden"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-slate-950/45 backdrop-blur-xl"
+      />
+
+      <div
+        className="relative z-10 isolate flex h-full flex-1 items-center overflow-hidden"
         style={{
           maskImage:
             "linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%)",

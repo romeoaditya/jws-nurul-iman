@@ -14,12 +14,21 @@ export function PhaseOverlay({ phaseData, phaseSizesRem, onStopTest, onDismiss }
   return (
     <section
       aria-live="polite"
-      className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/90 p-8 backdrop-blur-md"
+      style={{ animation: "bgFadeIn 0.35s ease-out forwards" }}
+      className="fixed inset-0 z-40 flex items-center justify-center p-8"
     >
       <div
-        className="relative flex max-w-5xl flex-col items-center gap-5 rounded-3xl border border-white/20 bg-slate-900/80 px-12 py-10 text-center shadow-2xl"
-        style={{ animation: "phaseBreath 4s ease-in-out infinite" }}
-      >
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 bg-slate-950/90 backdrop-blur-md"
+      />
+
+      <div className="relative z-10 flex max-w-5xl flex-col items-center gap-5 rounded-3xl border border-white/15 bg-slate-900/85 px-12 py-10 text-center ring-1 ring-inset ring-white/10 shadow-2xl">
+        {/* Smooth pure-opacity breathing border & ambient glow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-[1px] rounded-3xl border border-orange-400/60 shadow-[0_0_45px_rgba(251,146,60,0.3)] will-change-[opacity]"
+          style={{ animation: "phaseBreath 3.5s ease-in-out infinite" }}
+        />
         <button
           type="button"
           onClick={phaseData.isManual ? onStopTest : onDismiss}
@@ -29,19 +38,20 @@ export function PhaseOverlay({ phaseData, phaseSizesRem, onStopTest, onDismiss }
         >
           <X className="h-4 w-4" />
         </button>
-        <div className="rounded-full border border-amber-400/40 bg-amber-400/15 px-5 py-1.5 text-lg font-bold tracking-widest text-amber-300 uppercase">
+
+        <div className="rounded-full border border-orange-400/40 bg-orange-400/15 px-5 py-1.5 text-lg font-bold tracking-widest text-orange-300 uppercase">
           {phaseData.kicker}
         </div>
 
         <div
-          className="font-black tracking-wide text-white leading-tight"
+          className="font-black leading-tight tracking-wide text-white"
           style={{ fontSize: `${titleSize}rem` }}
         >
           {phaseData.title}
         </div>
 
         <div
-          className="font-sans font-black tabular-nums text-amber-300 drop-shadow"
+          className="font-clock font-black tabular-nums text-orange-400 drop-shadow"
           style={{ fontSize: `${sizes.timer ?? 7.2}rem` }}
         >
           {phaseData.timerText}

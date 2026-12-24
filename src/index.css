@@ -34,8 +34,8 @@ html {
 }
 
 @keyframes phaseBreath {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.015); }
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 0.95; }
 }
 
 @keyframes securityShake {
