@@ -12,9 +12,10 @@ export const PRAYER_BG_MAP = {
 export const TITLE_SECURITY_PASSWORD = "romeoaditya";
 
 export const FIREBASE_DATABASE_URL =
-  "https://YOUR-PROJECT-ID-default-rtdb.firebaseio.com";
+  import.meta.env.VITE_FIREBASE_DATABASE_URL ||
+  "https://jwsrap-394be-default-rtdb.asia-southeast1.firebasedatabase.app";
 export const FIREBASE_CONFIG_PATH = "/jws_config.json";
-export const FIREBASE_SYNC_INTERVAL_MS = 15000;
+export const FIREBASE_SYNC_INTERVAL_MS = 5000;
 export const SCHEDULE_RETRY_COOLDOWN_MS = 60000;
 
 export const STORAGE_KEYS = {
