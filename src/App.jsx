@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { BackgroundLayer } from "./components/kiosk/BackgroundLayer";
 import { MarqueeBar } from "./components/kiosk/MarqueeBar";
 import { MobileAdminView } from "./components/kiosk/MobileAdminView";
-import { PhaseOverlay } from "./components/kiosk/PhaseOverlay";
+import { PhaseController } from "./components/kiosk/PhaseController";
 import { TopBar } from "./components/kiosk/TopBar";
 import { AnnouncementPage } from "./components/pages/AnnouncementPage";
 import { GalleryPage } from "./components/pages/GalleryPage";
@@ -10,20 +10,12 @@ import { JumatPage } from "./components/pages/JumatPage";
 import { PrayerPage } from "./components/pages/PrayerPage";
 import { SecurityModal } from "./components/settings/SecurityModal";
 import { SettingsModal } from "./components/settings/SettingsModal";
-import { useClock } from "./hooks/useClock";
 import { useJwsConfig } from "./hooks/useJwsConfig";
-import { usePrayerSchedule } from "./hooks/usePrayerSchedule";
-import {
-  applyScheduleOffset,
-  buildPhasePayload,
-  evaluatePrayerAndJumatPhases,
-  getNextPrayerInfo,
-  getPhaseDurationSec,
-} from "./utils/prayer";
+import { getTodayDateKey, usePrayerSchedule } from "./hooks/usePrayerSchedule";
+import { applyScheduleOffset, getPhaseDurationSec } from "./utils/prayer";
 import { sanitizeUrl } from "./utils/sanitize";
 
 export default function App() {
-  const clock = useClock();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isSecurityOpen, setIsSecurityOpen] = useState(false);
   const [titleUnlocked, setTitleUnlocked] = useState(false);
@@ -34,11 +26,18 @@ export default function App() {
   const [draft, setDraft] = useState(config);
   const activeConfig = isSettingsOpen ? draft : config;
 
-  const rawPrayerTimes = usePrayerSchedule(activeConfig.cityId, clock.now);
+  const [clockMeta, setClockMeta] = useState(() => ({
+    dateKey: getTodayDateKey(new Date()),
+    currentPrayerKey: "ashar",
+    isPhaseActive: false,
+  }));
+
+  const rawPrayerTimes = usePrayerSchedule(activeConfig.cityId, clockMeta.dateKey);
   const prayerTimes = useMemo(
     () => applyScheduleOffset(rawPrayerTimes, activeConfig.scheduleOffsetMin),
     [rawPrayerTimes, activeConfig.scheduleOffsetMin]
   );
+
   const [activePage, setActivePage] = useState(1);
   const [galleryIndex, setGalleryIndex] = useState(0);
   const [manualTest, setManualTest] = useState(null);
@@ -60,34 +59,6 @@ export default function App() {
       .filter((item) => Boolean(item.url));
   }, [activeConfig.galleryPhotos]);
 
-  const phaseData = useMemo(() => {
-    if (manualTest) {
-      const remSec = Math.ceil((manualTest.endAtMs - Date.now()) / 1000);
-      if (remSec > 0) {
-        return buildPhasePayload(manualTest.type, remSec, activeConfig.phaseDurationsMin, true);
-      }
-      return null;
-    }
-    return evaluatePrayerAndJumatPhases(
-      clock.now,
-      clock.nowSec,
-      prayerTimes,
-      activeConfig.phaseDurationsMin
-    );
-  }, [manualTest, clock.now, clock.nowSec, prayerTimes, activeConfig.phaseDurationsMin]);
-
-  const visiblePhaseData =
-    phaseData && (phaseData.isManual || phaseData.key !== dismissedPhaseKey)
-      ? phaseData
-      : null;
-
-  useEffect(() => {
-    if (manualTest && manualTest.endAtMs <= Date.now()) {
-      setManualTest(null);
-      setActivePage(1);
-    }
-  }, [clock.nowSec, manualTest]);
-
   useEffect(() => {
     if (!enabledPages.includes(activePage)) {
       setActivePage(enabledPages[0]);
@@ -95,14 +66,14 @@ export default function App() {
   }, [enabledPages, activePage]);
 
   useEffect(() => {
-    if (visiblePhaseData || enabledPages.length <= 1) return;
+    if (clockMeta.isPhaseActive || enabledPages.length <= 1) return;
     const durSec = Math.max(3, Number(activeConfig.pageDurations?.[activePage]) || 10);
     const id = setTimeout(() => {
       const idx = enabledPages.indexOf(activePage);
       setActivePage(enabledPages[(idx + 1) % enabledPages.length]);
     }, durSec * 1000);
     return () => clearTimeout(id);
-  }, [activePage, enabledPages, activeConfig.pageDurations, visiblePhaseData]);
+  }, [activePage, enabledPages, activeConfig.pageDurations, clockMeta.isPhaseActive]);
 
   useEffect(() => {
     setGalleryIndex(0);
@@ -114,11 +85,11 @@ export default function App() {
     return () => clearInterval(id);
   }, [activePage, galleryItems.length, activeConfig.galleryInterval]);
 
-  const openSettingsModal = () => {
+  const openSettingsModal = useCallback(() => {
     setDraft(config);
     setTitleUnlocked(false);
     setIsSettingsOpen(true);
-  };
+  }, [config]);
 
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -140,7 +111,7 @@ export default function App() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isSettingsOpen, isSecurityOpen, enabledPages, config]);
+  }, [isSettingsOpen, isSecurityOpen, enabledPages, openSettingsModal]);
 
   const handleSave = () => {
     const titleChanged = draft.titleText.trim() !== config.titleText.trim();
@@ -175,14 +146,27 @@ export default function App() {
     setManualTest({ type, endAtMs: Date.now() + durSec * 1000 });
   };
 
-  const nextPrayerInfo = getNextPrayerInfo(clock.nowSec, prayerTimes);
+  const handleSyncClockMeta = useCallback((nextMeta) => {
+    setClockMeta((prev) =>
+      prev.dateKey === nextMeta.dateKey &&
+      prev.currentPrayerKey === nextMeta.currentPrayerKey &&
+      prev.isPhaseActive === nextMeta.isPhaseActive
+        ? prev
+        : nextMeta
+    );
+  }, []);
+
+  const handleClearManualTest = useCallback(() => {
+    setManualTest(null);
+    setActivePage(1);
+  }, []);
 
   return (
     <div className="relative flex h-dvh w-screen flex-col gap-2 overflow-hidden px-8 py-4">
       <BackgroundLayer
         config={activeConfig}
         activePage={activePage}
-        currentPrayerKey={nextPrayerInfo.currentKey}
+        currentPrayerKey={clockMeta.currentPrayerKey}
         galleryItems={galleryItems}
         galleryIndex={galleryIndex}
       />
@@ -193,9 +177,8 @@ export default function App() {
       {/* TV / Desktop Kiosk Display (>= 768px) */}
       <div className="hidden md:flex md:flex-1 md:flex-col md:gap-2 md:overflow-hidden">
         <TopBar
-          clock={clock}
           config={activeConfig}
-          nextPrayerInfo={nextPrayerInfo}
+          prayerTimes={prayerTimes}
           onOpenSettings={openSettingsModal}
         />
 
@@ -203,9 +186,9 @@ export default function App() {
           {activePage === 1 && (
             <PrayerPage
               config={activeConfig}
-              clock={activeConfig.clockPos === "center-transparent" ? clock : null}
+              clock={null}
               prayerTimes={prayerTimes}
-              currentPrayerKey={nextPrayerInfo.currentKey}
+              currentPrayerKey={clockMeta.currentPrayerKey}
             />
           )}
           {activePage === 2 && <JumatPage jumat={activeConfig.jumat} />}
@@ -217,19 +200,17 @@ export default function App() {
 
         <MarqueeBar
           config={activeConfig}
-          isPaused={Boolean(visiblePhaseData || isSettingsOpen)}
+          isPaused={Boolean(clockMeta.isPhaseActive || isSettingsOpen)}
         />
 
-        <PhaseOverlay
-          phaseData={visiblePhaseData}
-          phaseSizesRem={activeConfig.phaseSizesRem}
-          onStopTest={() => {
-            setManualTest(null);
-            setActivePage(1);
-          }}
-          onDismiss={() => {
-            if (visiblePhaseData?.key) setDismissedPhaseKey(visiblePhaseData.key);
-          }}
+        <PhaseController
+          config={activeConfig}
+          prayerTimes={prayerTimes}
+          manualTest={manualTest}
+          dismissedPhaseKey={dismissedPhaseKey}
+          onClearManualTest={handleClearManualTest}
+          onDismissPhase={setDismissedPhaseKey}
+          onSyncClockMeta={handleSyncClockMeta}
         />
       </div>
 

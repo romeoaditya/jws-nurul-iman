@@ -118,10 +118,10 @@ export const MarqueeBar = memo(function MarqueeBar({ config, isPaused = false })
 
       <IslamicCornerOrnament color={accentColor} />
 
-      <div className="relative z-10 mx-2 flex h-full flex-1 items-center overflow-hidden [contain:layout_paint]">
+      <div className="relative z-10 mx-2 flex h-full flex-1 items-center overflow-hidden [contain:layout_paint] [container-type:inline-size]">
         <div
           key={`${config.marqueeText}-${duration}`}
-          className="inline-block w-max whitespace-nowrap py-1 pl-[100%] font-semibold leading-snug will-change-transform"
+          className="inline-block w-max whitespace-nowrap py-1 font-semibold leading-snug will-change-transform"
           style={{
             color: config.marqueeColor,
             fontSize: `${textRem}rem`,

@@ -5,7 +5,7 @@ import {
   STORAGE_KEYS,
 } from "../constants/config";
 
-function getTodayDateKey(dateObj) {
+export function getTodayDateKey(dateObj) {
   const year = dateObj.getFullYear();
   const month = String(dateObj.getMonth() + 1).padStart(2, "0");
   const day = String(dateObj.getDate()).padStart(2, "0");
@@ -30,8 +30,7 @@ function loadCachedSchedule(todayKey) {
   return DEFAULT_PRAYER_TIMES;
 }
 
-export function usePrayerSchedule(cityId, now) {
-  const dateKey = getTodayDateKey(now);
+export function usePrayerSchedule(cityId, dateKey) {
   const fetchKey = `${cityId}:${dateKey}`;
   const [prayerTimes, setPrayerTimes] = useState(() => loadCachedSchedule(dateKey));
   const lastFetchedRef = useRef("");
